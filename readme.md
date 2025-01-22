@@ -18,3 +18,4 @@ Note: Important to not generate random documents since the x, y and z position v
 
 - To create a new vertice, click on the + button. The cursor is gonna change to having a "+" sign, indicating a new vertice can be added. If you wish to cancel, click the button once again (the "+" sign was replaced by an "x").
 - When not in create vertice mode, click and drag to rotate the screen. Scroll to zoom in/out.
+# connect
