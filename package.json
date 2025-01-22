@@ -16,14 +16,17 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git"
+        "url": "git+https://github.com/terencereilly/connect.git"
     },
     "keywords": [],
     "author": "",
     "license": "ISC",
     "type": "commonjs",
     "bugs": {
-        "url": "https://github.com/YOUR-USERNAME/YOUR-REPO-NAME/issues"
+        "url": "https://github.com/terencereilly/connect/issues"
     },
-    "homepage": "https://github.com/YOUR-USERNAME/YOUR-REPO-NAME#readme"
+    "homepage": "https://github.com/terencereilly/connect#readme"
 }
+
+
+https: //github.com/terencereilly/connect
