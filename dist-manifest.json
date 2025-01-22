@@ -1,0 +1,23 @@
+{
+"manifest": "arweave/paths",
+"version": "0.1.0",
+"paths": {
+"img/info_icon.svg":{"id":"6JhmdQpfdQ1sE9qRaUbi-NBP_jL-tm_pRdBZFUxa0gU"},
+"img/camera_effects.svg":{"id":"AElOu0NI5CYrSjpOk4k2TmvSP4FRSaU4rWEJ9F7LznM"},
+"img/.DS_Store":{"id":"la2ZkwxBQ45W7ahp8NDB_5y-U1USf4L71RQZzS6FSWU"},
+".DS_Store":{"id":"a4gbrKsDu6jqR5QmacCVZaLlY2JakDzxbkj0VH_HGG4"},
+"img/camera_rotate.svg":{"id":"kNpRSHtZ93FXzooNBgG7CQgcz4PDeemeudFq2ynvl2U"},
+"index.html":{"id":"6EpzedRB5DEoaCOs4J1qQojsE8RzEjv4CoPmqd2hw8Y"},
+"img/camera_00.svg":{"id":"cdyLKgdKT_z5uviVvADXfH_AaMdt5THEak96FEcZ5Rk"},
+"img/camera_restart.svg":{"id":"nG-n7bKCs1cbOsl-AqJIvbEgiqjwo_ffAHakmCkIL7k"},
+"img/back_icon.svg":{"id":"z3jbV2EoDFI18OcIVwgKuWxd3WDRqDYfOmTOLg2eioA"},
+"fonts/ppneuemachina-regular.woff":{"id":"aIXJkP_s632J9jHWlb6Mkzmk3siMLu-alniZ-tAEsQQ"},
+"img/front_icon.svg":{"id":"CAXNAZjljM-LiNzPLaHgw5sNYegS1Onh-f4WOmxLB_4"},
+"fonts/ppneuemachina-regular.woff2":{"id":"q4hj_xFsog4B5cBhYJxD0j_8LhrOdaF8RHZlLMS_uqg"},
+"fonts/ppneuemachina-ultrabold.woff2":{"id":"g2ja2HV1xzN2r6U9QtBlhhrQTnEh0UBbLBXaBpLyZQc"},
+"assets/main-Cjrv2M8P.css":{"id":"IyM1f99Oqu2CQNAs7wqdLFsQhWdVvf69eeLNYFjMXIM"},
+"fonts/ppneuemachina-ultrabold.woff":{"id":"lbXuIjIad-rmskhqWbpl1zQ5VDKHfmFBlMHopQwPkwE"},
+"assets/main-C3hdrUnT.js":{"id":"2hNVSiHui9YYAcHDilvxjVj724cfA4ke8YoSDQyNnRM"}
+},
+"index":{"path":"index.html"}
+}
