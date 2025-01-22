@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vertices</title>
+  <style>
+    #googleLogo {
+      display: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+        "imports": {
+            "three": "./src/build/three.module.js",
+            "three/tsl": "./src/build/three.webgpu.js",
+            "three/addons/": "./src/jsm/"
+        }
+    }
+  </script>
+  <script type="module" crossorigin src="./assets/main-C3hdrUnT.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-Cjrv2M8P.css">
+</head>
+
+<body>
+  <div id="googleContainer">
+    <img src="img/google-logo1.png" alt="Google Logo" id="googleLogo" />
+    <!-- <img src="img/UWE-Bristol-Logo-Banner.png" alt="Arweave Logo" id="arweaveLogo" /> -->
+  </div>
+  <div id="tutorialContainer">
+    <div id="tutorialText">Tap anywhere to create a Vertex</div>
+  </div>
+  <div id="floatingTextContainer">
+    <div id="floatingText">
+      <span id="title"> How to evolve this artwork </span>
+      <ul>
+        <li>Tap '+' button</li>
+        <li>Tap anywhere on screen to add a vertex</li>
+        <li>A line draws from the last vertex to yours</li>
+        <li>The camera point of view changes to yours</li>
+        <!-- <li>Each audience interaction is stored on Arweave</li> -->
+      </ul>
+      <span id="title">Concept: Connection</span>
+      <span>
+        As people collectively interact, more and more vertices
+        synchronize, while the lines form connections between us.
+        The camera moves to where you add a vertex. This artwork remebers
+        your change(s) and point of view, for all to see.
+      </span>
+      <span id="madeBy">
+        Made by the Olta team
+      </span>
+    </div>
+  </div>
+
+  <div id="loadingOverlay">
+    <div id="loadingDiv">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#FFFFFF50" stroke-width="10" />
+        <circle id="progress" cx="50" cy="50" r="45" fill="none" stroke="white" stroke-width="11"
+          stroke-dasharray="0 283" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div id="popupMessage">
+      <span id="loadingText"></span>
+      <!-- Share button inside message div to be shown when interaction goes through -->
+      <button class="floating__share" type="button" id="shareButton">
+        SHARE
+      </button>
+    </div>
+  </div>
+
+  <div id="optionsSection">
+    <button id="addVertexButton" class="animated">+</button>
+    <button id="infoButton" class="camera-button">
+      <img src="img/info_icon.svg" alt="Information" />
+    </button>
+
+    <!-- Camera buttons -->
+    <div id="cameraButtonContainer">
+      <button id="mainCameraButton" class="camera-button">
+        <img id="cameraImage" src="img/front_icon.svg" alt="Camera" />
+        <img id="backImage" class="hidden" src="img/back_icon.svg" alt="Back" />
+      </button>
+      <button id="cameraRestart" class="camera-button hidden">
+        <img src="img/camera_restart.svg" alt="Restart Camera" />
+      </button>
+      <button id="cameraEffects" class="camera-button hidden">
+        <img src="img/camera_effects.svg" alt="Effects" />
+      </button>
+      <button id="cameraRotation" class="camera-button hidden">
+        <img src="img/camera_rotate.svg" alt="Rotation" />
+      </button>
+    </div>
+  </div>
+
+  <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://unpkg.com/vanilla-sharing"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"
+    integrity="sha512-7tWCgq9tTYS/QkGVyKrtLpqAoMV9XIUxoou+sPUypsaZx56cYR/qio84fPK9EvJJtKvJEwt7vkn6je5UVzGevw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+
+
+  <!-- NEW WAY OF UPDATING AND IMPORTING THREE.JS -->
+  <!-- Import maps polyfill -->
+  <!-- Remove this when import maps will be widely supported -->
+  <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
+
+
+
+
+
+
+
+
+</body>
+
+</html>
