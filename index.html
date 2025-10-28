@@ -434,7 +434,7 @@
         currentLine = {
           points,
           material,
-          lineThickness: 2,
+          lineThickness: 4,
           segments,
           step: stepSize, // Number of segments to add per frame
           currentSegment: 0,
@@ -526,7 +526,7 @@
             new THREE.CatmullRomCurve3(drawnPoints),
             drawnPoints.length - 1,
             lineThickness,
-            8,
+            16,
             false
           );
 
