@@ -132,7 +132,7 @@
     let rotationOn = false;
     let displayInfo = false;
     let displayMessage = false;
-    let lineSpeed = 300; // Initial speed for line drawing
+    let lineSpeed = 50; // Initial speed for line drawing (faster on load)
 
     let planeMesh, boxMesh, boxMeshWireframe, planeMeshWireframe;
     let forceWebGL = false;
@@ -434,12 +434,16 @@
         var segments = lineSpeed; // Use the current lineSpeed
         const points = [currentVertex, nextVertex];
 
+        // On initial load, make lines appear instantly (step = segments means 1 frame)
+        // For new user interactions, animate slowly
+        const stepSize = drawIndex < vertices.length ? segments : 10;
+
         currentLine = {
           points,
           material,
           lineThickness: 2,
           segments,
-          step: 2, // Number of segments to add per frame
+          step: stepSize, // Number of segments to add per frame
           currentSegment: 0,
           drawnPoints: [currentVertex], // Start with the first point
         };
@@ -932,7 +936,7 @@
           createXShape(clickPoint); // Use clickPoint directly
 
           // Speed up the line
-          lineSpeed = 2;
+          lineSpeed = 200;
 
           olta.create("vertices", newVertice);
 

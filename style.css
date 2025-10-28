@@ -311,25 +311,12 @@ ul {
 }
 
 #infoButton {
-  font-size: 24px;
-  position: absolute;
-  bottom: 60px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: none;
-  color: white;
-  background-color: #54545482;
-  transition: background-color 0.5s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: none;
 }
 
 /* ----- Camera Options ----- */
 #cameraButtonContainer {
-  display: flex;
-  align-items: center;
+  display: none;
 }
 
 /* Main camera button */
