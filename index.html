@@ -1004,8 +1004,8 @@
 
       // Create a black crosshair
       const group = new THREE.Group();
-      const size = 20;
-      const thickness = 2;
+      const size = 50;
+      const thickness = 3;
       const material = new THREE.LineBasicMaterial({ color: 0x000000 });
       
       // Horizontal line
@@ -1147,41 +1147,80 @@
         scene.remove(xShape);
       }
 
-      // Create a filled circle instead of an X shape
-      const geometry = new THREE.CircleGeometry(5, 32); // Adjust the radius as needed
-      const material = new THREE.MeshBasicMaterial({ color: 0xFFFFFF }); // White color for the circle
-      xShape = new THREE.Mesh(geometry, material);
-      xShape.position.copy(position);
-      scene.add(xShape);
+      // Create a muted teal crosshair
+      const group = new THREE.Group();
+      const size = 25;
+      const material = new THREE.LineBasicMaterial({ color: 0x6BA3A8, transparent: true });
+      
+      // Horizontal line
+      const hGeom = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-size, 0, 0),
+        new THREE.Vector3(size, 0, 0),
+      ]);
+      const hLine = new THREE.Line(hGeom, material);
+      
+      // Vertical line
+      const vGeom = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, -size, 0),
+        new THREE.Vector3(0, size, 0),
+      ]);
+      const vLine = new THREE.Line(vGeom, material);
 
-      // Remove the circle after 10 seconds
-      setTimeout(() => {
-        scene.remove(xShape);
-        xShape = null;
-      }, 10000); // Change this value to increase the duration
+      group.add(hLine);
+      group.add(vLine);
+      group.position.copy(position);
+      scene.add(group);
+      
+      xShape = group;
 
-      // Start the pulsing animation
-      animatePulsatingCircle(xShape);
+      // Start the dramatic pulsing animation
+      animateDramaticCrosshair(xShape);
     }
 
-    // New function to animate the pulsing effect of the circle
-    function animatePulsatingCircle(circle) {
-      const scaleDelta = 0.01; // Adjust the scale speed to make it slower
-      let increasing = true;
+    // New function to animate dramatic pulsing effect
+    function animateDramaticCrosshair(crosshairGroup) {
+      const startTime = Date.now();
+      const pulseDuration = 6000; // 6 seconds for pulsing
+      const fadeDuration = 1200; // 1.2 seconds for fading
+      const fadeStartTime = pulseDuration; // Start fading at 6 seconds
+      const totalDuration = 8000; // 8 seconds total before removal
+      const numPulses = 3; // Number of pulse cycles
+      let animationId;
 
       function animate() {
-        requestAnimationFrame(animate);
+        const elapsed = Date.now() - startTime;
+        const progress = elapsed / totalDuration;
 
-        if (increasing) {
-          circle.scale.addScalar(scaleDelta);
-          if (circle.scale.x >= 2) { // Adjust max scale to make it bigger
-            increasing = false;
-          }
+        // First 6 seconds: pulse 3 times (0.5x to 1.0x)
+        if (elapsed < pulseDuration) {
+          const pulseProgress = (elapsed % (pulseDuration / numPulses)) / (pulseDuration / numPulses);
+          const scale = 0.5 + (Math.sin(pulseProgress * Math.PI) * 0.5); // Smooth pulse from 0.5 to 1.0
+          crosshairGroup.scale.x = scale;
+          crosshairGroup.scale.y = scale;
+          crosshairGroup.scale.z = scale;
         } else {
-          circle.scale.subScalar(scaleDelta);
-          if (circle.scale.x <= 1) { // Adjust min scale
-            increasing = true;
-          }
+          // Hold final scale
+          crosshairGroup.scale.x = 1.0;
+          crosshairGroup.scale.y = 1.0;
+          crosshairGroup.scale.z = 1.0;
+        }
+
+        // After 6 seconds, fade to 0 opacity over 1.2 seconds
+        if (elapsed >= fadeStartTime) {
+          const fadeProgress = (elapsed - fadeStartTime) / fadeDuration;
+          const opacity = Math.max(0, 1 - fadeProgress); // Fade from 1.0 to 0
+          crosshairGroup.children.forEach((child) => {
+            if (child.material) {
+              child.material.opacity = opacity;
+            }
+          });
+        }
+
+        if (progress < 1) {
+          animationId = requestAnimationFrame(animate);
+        } else {
+          scene.remove(xShape);
+          xShape = null;
         }
       }
 
