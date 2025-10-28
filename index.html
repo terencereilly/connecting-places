@@ -190,16 +190,9 @@
 
 
 
-    // Create sphere (loading indicator)
+    // Create crosshair indicator
     let sphereVisible = false;
-    const geometry = new THREE.SphereGeometry(4, 8, 8);
-    const material = new THREE.MeshBasicMaterial({
-      //  color: getRandomColorInt(),
-      opacity: 0.0,
-      transparent: true,
-      wireframe: true,
-    });
-    const sphere = new THREE.Mesh(geometry, material);
+    let crosshair = null;
 
 
 
@@ -363,7 +356,7 @@
       drawLines();
 
       // Modify the button color
-      buttonAdd.style.backgroundColor = "#ff4444";  // Red color
+      buttonAdd.style.backgroundColor = "#1DB9AA";  // Teal color
       buttonAdd.style.color = "white";  // White text for better contrast
     }
 
@@ -550,25 +543,21 @@
         }
 
         if (currentSegment >= segments) {
-          // ------ Sphere Indicator Logic ------
-          if (sphereVisible) {
-            const lastVertex =
-              currentLine.points[currentLine.points.length - 1];
-            const distanceToSphere = lastVertex.distanceTo(sphere.position);
-            if (distanceToSphere < 20) {
-              // Line reached the sphere, remove it
-              sphereVisible = false;
-              scene.remove(sphere);
+          // ------ Crosshair Indicator Logic ------
+          // Remove crosshair when the line finishes drawing
+          if (sphereVisible && crosshair) {
+            sphereVisible = false;
+            scene.remove(crosshair);
+            crosshair = null;
 
-              // ----------- Message Logic -----------
-              displayMessageContainer();
+            // ----------- Message Logic -----------
+            displayMessageContainer();
 
-              generateRandomMessage().then((message) => {
-                currentMessage = message;
-                loadingText.innerHTML = currentMessage;
-              });
-              // ---------------------------------------
-            }
+            generateRandomMessage().then((message) => {
+              currentMessage = message;
+              loadingText.innerHTML = currentMessage;
+            });
+            // ---------------------------------------
           }
 
           currentLine = null;
@@ -785,17 +774,17 @@
 
     function handleIn() {
       if (!canAddVertice) {
-        buttonAdd.style.backgroundColor = "#cc3333";  // Darker red on hover
+        buttonAdd.style.backgroundColor = "#149e91";  // Darker teal on hover
       } else {
-        buttonAdd.style.backgroundColor = "#cc3333";  // Darker red on hover
+        buttonAdd.style.backgroundColor = "#149e91";  // Darker teal on hover
       }
     }
 
     function handleOut() {
       if (!canAddVertice) {
-        buttonAdd.style.backgroundColor = "#ff4444";  // Back to original red
+        buttonAdd.style.backgroundColor = "#1DB9AA";  // Back to original teal
       } else {
-        buttonAdd.style.backgroundColor = "#ff4444";  // Back to original red
+        buttonAdd.style.backgroundColor = "#1DB9AA";  // Back to original teal
       }
     }
 
@@ -928,9 +917,9 @@
             cameraZ: Math.floor(camera.position.z)
           };
 
-          // Create and animate wireframe sphere
-          const sphere = createWireframeSphere(clickPoint);
-          animatePulsatingSphere(sphere);
+          // Create and animate crosshair
+          const targetIndicator = createWireframeSphere(clickPoint);
+          animatePulsatingCrosshair(targetIndicator);
 
           // Create X shape at the click point
           createXShape(clickPoint); // Use clickPoint directly
@@ -946,7 +935,7 @@
 
           // Reseting button to default state
           canAddVertice = false;
-          buttonAdd.style.backgroundColor = "#ff4444";  // Keep it red
+          buttonAdd.style.backgroundColor = "#1DB9AA";  // Keep it teal
 
           if (rotationOn) {
             rotationOn = false;
@@ -1003,38 +992,60 @@
       return finalColor;
     }
 
-    // ----------- Sphere Indicator -----------
+    // ----------- Crosshair Indicator -----------
 
     function createWireframeSphere(position) {
       sphereVisible = true;
 
-      sphere.position.copy(position);
-      scene.add(sphere);
-      return sphere;
+      // Remove existing crosshair if any
+      if (crosshair) {
+        scene.remove(crosshair);
+      }
+
+      // Create a black crosshair
+      const group = new THREE.Group();
+      const size = 20;
+      const thickness = 2;
+      const material = new THREE.LineBasicMaterial({ color: 0x000000 });
+      
+      // Horizontal line
+      const hGeom = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-size, 0, 0),
+        new THREE.Vector3(size, 0, 0),
+      ]);
+      const hLine = new THREE.Line(hGeom, material);
+      
+      // Vertical line
+      const vGeom = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, -size, 0),
+        new THREE.Vector3(0, size, 0),
+      ]);
+      const vLine = new THREE.Line(vGeom, material);
+
+      group.add(hLine);
+      group.add(vLine);
+      group.position.copy(position);
+      scene.add(group);
+      
+      crosshair = group;
+      return group;
     }
 
-    function animatePulsatingSphere(sphere) {
-      const scaleDelta = 0.0024; // Previous: 0.008
+    function animatePulsatingCrosshair(crosshairGroup) {
+      const scaleDelta = 0.0024;
       let increasing = true;
 
       function animate() {
         requestAnimationFrame(animate);
 
-        // boxMesh.rotation.y += 0.005;
-        // boxMesh.rotation.x += 0.005;
-        // boxMeshWireframe.rotation.y += 0.005;
-        // boxMeshWireframe.rotation.x += 0.005;
-        // renderer.render(scene, camera);
-
-
         if (increasing) {
-          sphere.scale.addScalar(scaleDelta);
-          if (sphere.scale.x >= 2) {
+          crosshairGroup.scale.addScalar(scaleDelta);
+          if (crosshairGroup.scale.x >= 2) {
             increasing = false;
           }
         } else {
-          sphere.scale.subScalar(scaleDelta);
-          if (sphere.scale.x <= 1.5) {
+          crosshairGroup.scale.subScalar(scaleDelta);
+          if (crosshairGroup.scale.x <= 1.5) {
             increasing = true;
           }
         }
