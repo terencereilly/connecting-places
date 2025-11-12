@@ -133,6 +133,13 @@
     let displayInfo = false;
     let displayMessage = false;
     let lineSpeed = 50; // Initial speed for line drawing (faster on load)
+    
+    // Breathing animation variables
+    let vertexMeshes = []; // Store all vertex meshes
+    let lineMeshes = []; // Store all line meshes
+    let lastInteractionTime = Date.now();
+    let breathingActive = false;
+    let breathingIntensity = 0; // 0 to 1, controls animation strength
 
     let planeMesh, boxMesh, boxMeshWireframe, planeMeshWireframe;
     let forceWebGL = false;
@@ -398,7 +405,9 @@
       });
       const point = new THREE.Mesh(pointGeometry, pointMaterial);
       point.position.set(vertice.x, vertice.y, vertice.z);
+      point.userData.originalScale = 1; // Store original scale
       scene.add(point);
+      vertexMeshes.push(point); // Store reference for breathing animation
     }
 
     function drawLines() {
@@ -537,6 +546,7 @@
           }
 
           currentLine.mesh = lineMesh;
+          lineMesh.userData.originalScale = 1; // Store original scale
           scene.add(lineMesh);
 
           currentLine.currentSegment += step;
@@ -560,6 +570,11 @@
             // ---------------------------------------
           }
 
+          // Store completed line mesh for breathing animation
+          if (currentLine.mesh) {
+            lineMeshes.push(currentLine.mesh);
+          }
+
           currentLine = null;
           drawing = false;
           drawIndex++;
@@ -569,6 +584,54 @@
       }
 
       controls.update();
+
+      // ----- Breathing Animation Logic -----
+      const timeSinceLastInteraction = Date.now() - lastInteractionTime;
+      const idleThreshold = 5000; // 5 seconds
+      
+      // Smoothly increase breathing intensity after 5 seconds of idle
+      if (timeSinceLastInteraction > idleThreshold) {
+        breathingActive = true;
+        breathingIntensity = Math.min(1, breathingIntensity + 0.02);
+      } else {
+        // Reduce breathing to 50% when there's interaction
+        const targetIntensity = 0.5;
+        if (breathingIntensity > targetIntensity) {
+          breathingIntensity = Math.max(targetIntensity, breathingIntensity - 0.05);
+        } else if (breathingIntensity < targetIntensity) {
+          breathingIntensity = Math.min(targetIntensity, breathingIntensity + 0.02);
+        }
+        breathingActive = breathingIntensity > 0;
+      }
+
+      // Apply breathing animation to vertices and lines
+      if (breathingIntensity > 0) {
+        const time = Date.now() * 0.001; // Convert to seconds
+        
+        // Animate vertices
+        vertexMeshes.forEach((vertex) => {
+          // Calculate distance from camera
+          const distance = camera.position.distanceTo(vertex.position);
+          const maxDistance = 6000; // Approximate max viewing distance
+          const distanceFactor = Math.min(distance / maxDistance, 1); // 0 (close) to 1 (far)
+          
+          // Closer objects move less, farther objects move more
+          const breathingScale = 1 + (Math.sin(time * 1.5) * 0.008 * breathingIntensity * distanceFactor);
+          vertex.scale.set(breathingScale, breathingScale, breathingScale);
+        });
+        
+        // Animate lines with slight variation
+        lineMeshes.forEach((line, index) => {
+          // Calculate distance from camera to line center
+          const distance = camera.position.distanceTo(line.position);
+          const maxDistance = 6000;
+          const distanceFactor = Math.min(distance / maxDistance, 1);
+          
+          const phaseOffset = index * 0.1; // Slight phase offset for each line
+          const lineScale = 1 + (Math.sin(time * 1.5 + phaseOffset) * 0.005 * breathingIntensity * distanceFactor);
+          line.scale.set(lineScale, lineScale, lineScale);
+        });
+      }
 
       // render
       const elapsed = (performance.now() - startTime) / 1000;
@@ -596,6 +659,9 @@
     let isTouchEvent = false;
 
     buttonAdd.addEventListener("click", (event) => {
+      // Reset interaction timer
+      lastInteractionTime = Date.now();
+      
       closeInfoPanel();
 
       if (isTouchEvent) {
@@ -613,6 +679,9 @@
     buttonAdd.addEventListener(
       "touchstart",
       (event) => {
+        // Reset interaction timer
+        lastInteractionTime = Date.now();
+        
         isTouchEvent = true; // Set the flag to indicate a touch event was fired
         canAddVertice = !canAddVertice;
       },
@@ -633,19 +702,23 @@
     document
       .getElementById("mainCameraButton")
       .addEventListener("click", () => {
+        lastInteractionTime = Date.now();
         collapseCameraOptions();
         closeInfoPanel();
       });
 
     cameraRotation.addEventListener("click", () => {
+      lastInteractionTime = Date.now();
       rotationOn = !rotationOn;
     });
 
     cameraRestart.addEventListener("click", () => {
+      lastInteractionTime = Date.now();
       smoothResetCamera();
     });
 
     infoButton.addEventListener("click", () => {
+      lastInteractionTime = Date.now();
       displayInfoPanel();
       collapseCameraOptions("close");
     });
@@ -816,6 +889,9 @@
     }
 
     function onClick(event) {
+      // Reset interaction timer
+      lastInteractionTime = Date.now();
+      
       buttonAdd.classList.remove("animated");
 
       collapseCameraOptions("close");
