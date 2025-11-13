@@ -617,9 +617,16 @@
           // Square the factor to make close objects move even less (50% reduction for close objects)
           const distanceFactor = normalizedDistance * normalizedDistance;
           
-          // Closer objects move less, farther objects move more
-          const breathingScale = 1 + (Math.sin(time * 1.5) * 0.008 * breathingIntensity * distanceFactor);
-          vertex.scale.set(breathingScale, breathingScale, breathingScale);
+          // Add time offset based on distance - closer objects breathe first, farther ones lag behind
+          const timeOffset = normalizedDistance * 2; // 0-2 second offset based on distance
+          
+          // Animate each axis with different time offsets for organic feel
+          const baseAmplitude = 0.008 * breathingIntensity * distanceFactor;
+          const scaleX = 1 + (Math.sin((time - timeOffset) * 1.5) * baseAmplitude);
+          const scaleY = 1 + (Math.sin((time - timeOffset) * 1.5 + 0.8) * baseAmplitude); // 0.8 radian offset
+          const scaleZ = 1 + (Math.sin((time - timeOffset) * 1.5 + 1.6) * baseAmplitude); // 1.6 radian offset
+          
+          vertex.scale.set(scaleX, scaleY, scaleZ);
         });
         
         // Animate lines with slight variation
@@ -631,9 +638,16 @@
           // Square the factor to make close objects move even less
           const distanceFactor = normalizedDistance * normalizedDistance;
           
-          const phaseOffset = index * 0.1; // Slight phase offset for each line
-          const lineScale = 1 + (Math.sin(time * 1.5 + phaseOffset) * 0.005 * breathingIntensity * distanceFactor);
-          line.scale.set(lineScale, lineScale, lineScale);
+          // Add time offset based on distance - creates wave effect from near to far
+          const timeOffset = normalizedDistance * 2; // 0-2 second offset based on distance
+          
+          // Animate each axis with different time offsets for organic breathing
+          const baseAmplitude = 0.005 * breathingIntensity * distanceFactor;
+          const scaleX = 1 + (Math.sin((time - timeOffset) * 1.5) * baseAmplitude);
+          const scaleY = 1 + (Math.sin((time - timeOffset) * 1.5 + 1.0) * baseAmplitude); // 1.0 radian offset
+          const scaleZ = 1 + (Math.sin((time - timeOffset) * 1.5 + 2.0) * baseAmplitude); // 2.0 radian offset
+          
+          line.scale.set(scaleX, scaleY, scaleZ);
         });
       }
 
