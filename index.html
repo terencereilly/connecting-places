@@ -613,7 +613,9 @@
           // Calculate distance from camera
           const distance = camera.position.distanceTo(vertex.position);
           const maxDistance = 6000; // Approximate max viewing distance
-          const distanceFactor = Math.min(distance / maxDistance, 1); // 0 (close) to 1 (far)
+          const normalizedDistance = Math.min(distance / maxDistance, 1); // 0 (close) to 1 (far)
+          // Square the factor to make close objects move even less (50% reduction for close objects)
+          const distanceFactor = normalizedDistance * normalizedDistance;
           
           // Closer objects move less, farther objects move more
           const breathingScale = 1 + (Math.sin(time * 1.5) * 0.008 * breathingIntensity * distanceFactor);
@@ -625,7 +627,9 @@
           // Calculate distance from camera to line center
           const distance = camera.position.distanceTo(line.position);
           const maxDistance = 6000;
-          const distanceFactor = Math.min(distance / maxDistance, 1);
+          const normalizedDistance = Math.min(distance / maxDistance, 1);
+          // Square the factor to make close objects move even less
+          const distanceFactor = normalizedDistance * normalizedDistance;
           
           const phaseOffset = index * 0.1; // Slight phase offset for each line
           const lineScale = 1 + (Math.sin(time * 1.5 + phaseOffset) * 0.005 * breathingIntensity * distanceFactor);
