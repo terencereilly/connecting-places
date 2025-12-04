@@ -20,3 +20,4 @@ Note: Important to not generate random documents since the x, y and z position v
 - When not in create vertice mode, click and drag to rotate the screen. Scroll to zoom in/out.
 # connect
 # connecting-places
+# connecting-places
