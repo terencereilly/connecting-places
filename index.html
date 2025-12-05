@@ -14,10 +14,6 @@
 </head>
 <!-- // fsdf -->
 <body>
-  <div id="googleContainer">
-    <img src="img/google-logo1.png" alt="Google Logo" id="googleLogo" />
-    <!-- <img src="img/UWE-Bristol-Logo-Banner.png" alt="Arweave Logo" id="arweaveLogo" /> -->
-  </div>
   <div id="tutorialContainer">
     <div id="tutorialText">Tap anywhere to create a Vertex</div>
   </div>
@@ -133,6 +129,11 @@
     let displayInfo = false;
     let displayMessage = false;
     let lineSpeed = 50; // Initial speed for line drawing (faster on load)
+    
+    // Color fade system for "living memory field" effect
+    const COLOR_FADE_DURATION = 120000; // 120 seconds (2 minutes) to fade from full color to greyscale
+    let lineColorData = []; // Store original colors and timestamps for each line
+    let mostRecentLineIndex = -1; // Track the index of the most recent line (keep it in full color)
     
     // Breathing animation variables
     let vertexMeshes = []; // Store all vertex meshes
@@ -426,9 +427,22 @@
           nextVertice.z
         );
         let currentLineColor = intToHexColor(currentVertice.lineColor);
+        
+        // Determine if this is the most recent line (last one to be drawn)
+        const isLastLine = drawIndex === vertices.length - 1;
+        
+        // Calculate color for this line
+        let finalColor = new THREE.Color(currentLineColor);
+        if (currentVertice.createdAt && !isLastLine) {
+          // All previous lines (not the most recent) appear fully grey on load
+          const hsl = { h: 0, s: 0, l: 0 };
+          finalColor.getHSL(hsl);
+          finalColor.setHSL(hsl.h, 0, hsl.l); // Set saturation to 0 (fully grey)
+        }
+        // If it's the last line, keep full color
 
         const material = new THREE.MeshBasicMaterial({
-          color: currentLineColor,
+          color: finalColor,
           side: THREE.DoubleSide  // Add this line to make it double-sided
         });
 
@@ -448,6 +462,8 @@
           step: stepSize, // Number of segments to add per frame
           currentSegment: 0,
           drawnPoints: [currentVertex], // Start with the first point
+          vertexData: currentVertice, // Store vertex data for timestamp tracking
+          isLastLine: isLastLine, // Track if this is the most recent line
         };
 
         lines.push(currentLine);
@@ -573,6 +589,35 @@
           // Store completed line mesh for breathing animation
           if (currentLine.mesh) {
             lineMeshes.push(currentLine.mesh);
+            
+            // Store color fade data for "living memory field" effect
+            const vertexData = currentLine.vertexData;
+            
+            const lineDataEntry = {
+              mesh: currentLine.mesh,
+              originalColor: new THREE.Color(intToHexColor(vertexData.lineColor)), // Use original color from vertex
+              createdAt: vertexData.createdAt || Date.now(), // Use vertex timestamp if available
+              isActive: true // All newly completed lines start as active (most recent)
+            };
+            
+            // Mark the previous "most recent" line as inactive (allow it to fade)
+            if (mostRecentLineIndex >= 0 && lineColorData[mostRecentLineIndex]) {
+              lineColorData[mostRecentLineIndex].isActive = false;
+              
+              // If this is a NEW line (not from initial load), reset fade timer
+              // Check if this line's vertex was just created (within last 5 seconds)
+              const isNewlyAdded = vertexData.createdAt && (Date.now() - vertexData.createdAt < 5000);
+              if (isNewlyAdded) {
+                // Reset the creation time to NOW so fading starts from this moment
+                lineColorData[mostRecentLineIndex].createdAt = Date.now();
+              }
+              // Otherwise, leave the old timestamp (for lines loaded from storage - already grey)
+            }
+            
+            // This is now the most recent line
+            mostRecentLineIndex = lineColorData.length;
+            
+            lineColorData.push(lineDataEntry);
           }
 
           currentLine = null;
@@ -650,6 +695,33 @@
           line.scale.set(scaleX, scaleY, scaleZ);
         });
       }
+
+      // ----- Living Memory Field: Color Fade System -----
+      // Update line colors based on age - fade from full saturation to greyscale over time
+      const currentTime = Date.now();
+      lineColorData.forEach((lineData) => {
+        // Keep the most recent line in full color (isActive = true)
+        if (lineData.isActive) {
+          // Apply full color without any fading
+          const originalColor = lineData.originalColor;
+          lineData.mesh.material.color.copy(originalColor);
+          return;
+        }
+        
+        const age = currentTime - lineData.createdAt;
+        const fadeProgress = Math.min(age / COLOR_FADE_DURATION, 1); // 0 (new) to 1 (fully aged)
+        
+        // Convert original color to HSL for saturation manipulation
+        const originalColor = lineData.originalColor;
+        const hsl = { h: 0, s: 0, l: 0 };
+        originalColor.getHSL(hsl);
+        
+        // Fade saturation from full (1.0) to greyscale (0.0)
+        const newSaturation = hsl.s * (1 - fadeProgress);
+        
+        // Apply the new color with faded saturation
+        lineData.mesh.material.color.setHSL(hsl.h, newSaturation, hsl.l);
+      });
 
       // render
       const elapsed = (performance.now() - startTime) / 1000;
@@ -1008,7 +1080,8 @@
             vertexColor: getRandomColorInt(),
             cameraX: Math.floor(camera.position.x),
             cameraY: Math.floor(camera.position.y),
-            cameraZ: Math.floor(camera.position.z)
+            cameraZ: Math.floor(camera.position.z),
+            createdAt: Date.now() // Store creation timestamp for color fade system
           };
 
           // Create and animate crosshair
